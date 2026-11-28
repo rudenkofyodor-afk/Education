@@ -6,7 +6,7 @@ New-Item -ItemType Directory -Path $build | Out-Null
 $cases = 0
 
 function Test-Program($Program, $InputText, $Expected, $ExitCode = 0) {
-    $actual = @($InputText | & (Join-Path $build "$Program.exe"))
+    $actual = @($InputText | & (Join-Path $build "$Program.exe") 2>$null)
     $actualExit = $LASTEXITCODE
     if ($actualExit -ne $ExitCode -or ($actual -join '\n') -cne ($Expected -join '\n')) {
         throw "$Program, input [$InputText]: got exit $actualExit and [$actual], expected exit $ExitCode and [$Expected]"
@@ -33,10 +33,10 @@ try {
     Test-Program '2-raschet-reytinga-igroka' '-9223372036854775808' @('-9223372036854775808', '-9223372036854775806', '-9223372036854775807', '-9223372036854775807', '-9223372036854775808')
     Test-Program '2-raschet-reytinga-igroka' 'oops' @() 1
 
-    Test-Program '1.1-kalkulyator' '1.5 2.25 +' @('3.75')
-    Test-Program '1.1-kalkulyator' '34 32 -' @('2')
-    Test-Program '1.1-kalkulyator' '-1.5 4 *' @('-6')
-    Test-Program '1.1-kalkulyator' '7 2 /' @('3.5')
+    Test-Program '1.1-kalkulyator' '1.5 2.25 +' @('1.5 + 2.25 = 3.75')
+    Test-Program '1.1-kalkulyator' '34 32 -' @('34 - 32 = 2')
+    Test-Program '1.1-kalkulyator' '-1.5 4 *' @('-1.5 * 4 = -6')
+    Test-Program '1.1-kalkulyator' '7 2 /' @('7 / 2 = 3.5')
     Test-Program '1.1-kalkulyator' '7 2 ^' @()
     Test-Program '1.1-kalkulyator' '7 0 /' @() 1
     Test-Program '1.1-kalkulyator' '7 -0 /' @() 1
